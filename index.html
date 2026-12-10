@@ -66,7 +66,6 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:6px 1
 .sli{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;margin-top:5px;background:var(--bg)}
 .sli .nm{flex:1;min-width:0}.sli .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sli .nm small{color:var(--mut)}
 .sli button{padding:4px 8px;font-size:12px}
-#lock{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:16px}
 #toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);z-index:60;background:#222;color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 header>div:first-child{display:flex;align-items:baseline;gap:12px;white-space:nowrap;min-width:0}header>div:first-child>*{margin:0}@media(max-width:700px){header>div:first-child{flex-wrap:wrap;gap:2px 10px}}
@@ -178,119 +177,8 @@ body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 @media(hover:none){.h:hover{fill:var(--hole)}.jk:hover{stroke:inherit}button:hover:not(:disabled){filter:none}}
 @media(pointer:coarse){button,select{min-height:34px}#ed input,#ed select,#ed button{min-height:34px;font-size:16px}#ed{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto}}
 </style>
-<script>/*CFG*/var CFG={"exp":"","h":"","s":""};/*/CFG*/</script>
-<script>
-/* ===== 사용 유효기간 / 관리자 모드 ===== */
-var LIC=(function(){
-"use strict";
-var MAIL='eculee@daelim.ac.kr',M1='/*CF'+'G*/',M2='/*/CF'+'G*/',pend=null,ls=0;
-function $e(i){return document.getElementById(i)}
-function sha(s){
- var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
- var b=new TextEncoder().encode(s),l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=128;
- var dv=new DataView(m.buffer);dv.setUint32(n-4,(l*8)>>>0);dv.setUint32(n-8,Math.floor(l/0x20000000));
- var h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19],w=new Array(64);
- function R(x,k){return(x>>>k)|(x<<(32-k))}
- for(var o=0;o<n;o+=64){
-  for(var i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);
-  for(i=16;i<64;i++){var a=w[i-15],c=w[i-2];w[i]=(w[i-16]+(R(a,7)^R(a,18)^(a>>>3))+w[i-7]+(R(c,17)^R(c,19)^(c>>>10)))>>>0}
-  var v=h.slice(),A=v[0],B=v[1],C=v[2],D=v[3],E=v[4],F=v[5],G=v[6],H=v[7];
-  for(i=0;i<64;i++){
-   var t1=(H+(R(E,6)^R(E,11)^R(E,25))+((E&F)^(~E&G))+K[i]+w[i])>>>0,t2=((R(A,2)^R(A,13)^R(A,22))+((A&B)^(A&C)^(B&C)))>>>0;
-   H=G;G=F;F=E;E=(D+t1)>>>0;D=C;C=B;B=A;A=(t1+t2)>>>0}
-  v=[A,B,C,D,E,F,G,H];for(i=0;i<8;i++)h[i]=(h[i]+v[i])>>>0}
- return h.map(function(x){return('00000000'+x.toString(16)).slice(-8)}).join('')}
-function rnd(){var a=new Uint8Array(8);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(var i=0;i<8;i++)a[i]=Math.random()*256;return Array.prototype.map.call(a,function(v){return('0'+v.toString(16)).slice(-2)}).join('')}
-function pad(n){return(n<10?'0':'')+n}
-function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
-function parse(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
-function endOf(d){var p=parse(d);return p?new Date(p.getFullYear(),p.getMonth(),p.getDate(),23,59,59,999).getTime():0}
-try{ls=+localStorage.getItem('dl_seen')||0}catch(e){}
-function touch(){var n=Date.now();if(n>ls){ls=n;try{localStorage.setItem('dl_seen',String(n))}catch(e){}}}
-/* 만료(exp) 또는 시스템 시간을 과거로 되돌린 흔적(clock) 검사 */
-function state(){var e=endOf(CFG.exp);if(!e)return'';var n=Date.now();if(n>e)return'exp';if(n<ls-864e5)return'clock';return''}
-var st=state();if(!st)touch();
 
-function lockUI(why){
- if($e('lock'))return;
- var clk=why==='clock',d=document.createElement('div');d.id='lock';
- d.innerHTML='<div class="mdc" style="text-align:center;padding:26px 22px"><div style="font-size:42px">'+(clk?'🕒':'⛔')+'</div>'
- +'<h3 style="justify-content:center;font-size:19px;margin-bottom:10px">'+(clk?'시스템 시간 확인 필요':'사용 기간 만료')+'</h3>'
- +'<p style="line-height:1.8;margin:0 0 10px">'+(clk?'컴퓨터의 날짜·시간이 이전 사용 기록보다 과거로 설정되어 있습니다.<br>날짜와 시간을 바로잡은 뒤 다시 실행해 주세요.':'이 실습 프로그램의 사용 기간이 종료되었습니다.'+(parse(CFG.exp)?'<br>(만료일 : '+CFG.exp+')':'')+'<br>새 버전은 담당 교수에게 문의해 주세요.')+'</p>'
- +'<p class="note">대림대학교 미래자동차공학부<br>문의 : <a href="mailto:'+MAIL+'">'+MAIL+'</a></p>'
- +'<div class="row" style="justify-content:center"><button id="lka">🔑 관리자 로그인</button></div></div>';
- document.body.appendChild(d);$e('lka').onclick=admin}
 
-async function dl(name,text){
- if(window.showSaveFilePicker){
-  try{var h=await showSaveFilePicker({suggestedName:name,startIn:'documents',types:[{description:'HTML 파일',accept:{'text/html':['.html']}}]});
-   var w=await h.createWritable();await w.write(text);await w.close();return h.name}
-  catch(x){if(x&&x.name==='AbortError')return null}}
- var a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'text/html;charset=utf-8'}));a.href=u;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},3000);return name}
-
-function admin(){
- if($e('admm'))return;
- var m=document.createElement('div'),c=document.createElement('div');
- m.id='admm';m.className='mdl';m.style.zIndex=10000;c.className='mdc';m.appendChild(c);document.body.appendChild(m);
- function close(){if(m.parentNode)m.parentNode.removeChild(m)}
- function head(){return'<h3>🔑 관리자 모드<button id="adx" title="닫기 (Esc)">✕</button></h3>'}
- function login(){
-  var cur=pend&&pend.h?pend:CFG,setup=!cur.h;
-  c.innerHTML=head()+(setup
-   ?'<p class="note" style="margin-top:0">처음 사용입니다. 관리자 비밀번호를 정해 주세요.<br>비밀번호는 배포용 파일을 만들 때 암호화(해시)된 형태로 파일 안에 저장되며, 이후 관리자 모드에 들어갈 때 필요합니다.</p><input type="password" id="ap1" placeholder="새 비밀번호 (4자 이상)" autocomplete="new-password"><input type="password" id="ap2" placeholder="비밀번호 확인" style="margin-top:6px" autocomplete="new-password">'
-   :'<input type="password" id="ap1" placeholder="관리자 비밀번호" autocomplete="current-password">')
-   +'<div class="err" id="aer"></div><div class="row"><button id="aok">확인</button></div>';
-  $e('adx').onclick=close;var p1=$e('ap1');p1.focus();
-  function go(){
-   var pw=p1.value,er=$e('aer');
-   if(setup){
-    if(pw.length<4){er.textContent='비밀번호는 4자 이상으로 정하세요.';return}
-    if(pw!==$e('ap2').value){er.textContent='비밀번호 확인이 일치하지 않습니다.';return}
-    pend=pend||{exp:CFG.exp,h:'',s:''};pend.s=rnd();pend.h=sha(pend.s+pw);panel();return}
-   if(sha(cur.s+pw)===cur.h)panel();else{er.textContent='비밀번호가 올바르지 않습니다.';p1.select()}}
-  $e('aok').onclick=go;c.onkeydown=function(e){if(e.key==='Enter')go()}}
- function panel(){
-  c.onkeydown=null;pend=pend||{exp:CFG.exp,h:CFG.h,s:CFG.s};
-  var def=pend.exp||ymd(new Date(Date.now()+90*864e5));
-  c.innerHTML=head()
-   +'<h4 style="margin-top:0">사용 유효기간</h4>'
-   +'<p class="note" style="margin:0 0 6px">현재 열려 있는 파일의 설정 : <b>'+(parse(CFG.exp)?CFG.exp+' 까지':'기간 제한 없음')+'</b></p>'
-   +'<label style="display:flex;align-items:center;gap:6px;margin:6px 0"><input type="checkbox" id="anl"'+(pend.exp?'':' checked')+'> 기간 제한 없음</label>'
-   +'<input type="date" id="adt" placeholder="YYYY-MM-DD" value="'+def+'">'
-   +'<p class="note">지정한 날짜의 23:59까지 사용할 수 있고, 다음 날부터 실행이 차단됩니다.</p>'
-   +'<h4>관리자 비밀번호 변경 (선택)</h4><input type="password" id="apn" placeholder="바꿀 때만 입력 (4자 이상)" autocomplete="new-password">'
-   +'<div class="err" id="aer"></div>'
-   +'<div class="row"><button id="agen">📁 배포용 파일 만들기 (저장 위치 선택)</button><button id="acl">닫기</button></div>'
-   +'<p class="note">① 날짜를 정하고 「배포용 파일 만들기」를 누르면 설정이 들어간 새 HTML 파일이 내려받아집니다.<br>② 학생에게는 <b>그 새 파일</b>을 배포하세요. 여기서 바꾼 값은 새로 만든 파일에만 적용되며, 이미 배포한 파일은 바뀌지 않습니다.</p>';
-  $e('adx').onclick=$e('acl').onclick=close;
-  var nl=$e('anl'),dt=$e('adt');function sync(){dt.disabled=nl.checked}nl.onchange=sync;sync();
-  $e('agen').onclick=function(){
-   var er=$e('aer'),pn=$e('apn').value,d=dt.value.trim();er.style.color='';
-   if(!nl.checked&&!parse(d)){er.textContent='유효기간 날짜를 YYYY-MM-DD 형식으로 선택하세요.';return}
-   if(pn&&pn.length<4){er.textContent='비밀번호는 4자 이상으로 정하세요.';return}
-   if(!nl.checked&&d<ymd(new Date())&&!confirm('이미 지난 날짜입니다. 이 날짜로 만든 파일은 열자마자 차단됩니다.\n계속할까요?'))return;
-   if(pn){pend.s=rnd();pend.h=sha(pend.s+pn)}
-   pend.exp=nl.checked?'':d;
-   var src=window.__SRC,i=src?src.indexOf(M1):-1,j=i<0?-1:src.indexOf(M2,i);
-   if(j<0){er.textContent='원본 코드를 읽지 못해 파일을 만들 수 없습니다. 원본 HTML 파일을 다시 열어 시도하세요.';return}
-   var out=src.slice(0,i)+M1+'var CFG='+JSON.stringify({exp:pend.exp,h:pend.h,s:pend.s})+';'+M2+src.slice(j+M2.length),
-       name='가상_전기회로실습_'+(pend.exp?'~'+pend.exp:'무기한')+'.html';
-   dl(name,out).then(function(n){if(!n){er.textContent='저장을 취소했습니다.';return}er.style.color='var(--ac)';er.textContent='「'+n+'」 파일을 만들었습니다. 이 파일을 학생에게 배포하세요.'})}}
- login()}
-
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){var a=$e('admm');if(a&&a.parentNode)a.parentNode.removeChild(a)}});
-function tick(){if($e('lock'))return;var s=state();if(s)lockUI(s);else touch()}
-document.addEventListener('DOMContentLoaded',function(){
- var f=$e('ftr');
- if(f){var h='',e=endOf(CFG.exp);
-  if(e&&!st){var t=new Date(),dl2=Math.round((parse(CFG.exp)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
-   h+='<span'+(dl2<=7?' class="wn"':'')+'>사용기한 ~ '+CFG.exp+' ('+(dl2<=0?'오늘까지':'D-'+dl2)+')</span> · '}
-  h+='<a href="#" id="adl">관리자</a>';f.innerHTML=h;$e('adl').onclick=function(ev){ev.preventDefault();admin()}}
- if(st)lockUI(st);
- setInterval(tick,60000)});
-return{blocked:!!st,admin:admin}
-})();
-</script>
 </head><body>
 <div id="app"><div id="main"><header><div><div id="org">대림대학교 미래자동차공학부</div><h1>⚡ 가상 전기회로실습</h1><span>직류회로 기초 (브레드보드 + 멀티미터)</span></div><div id="hbtn"><button id="bsave" title="현재 회로 저장 (Ctrl+S)">💾 저장</button><button id="bload" title="저장한 회로 불러오기">📂 불러오기</button><button id="bfs" title="전체화면 전환">⛶ 전체화면</button></div></header>
 <div class="bar" id="tools">
@@ -319,7 +207,7 @@ return{blocked:!!st,admin:admin}
 </ol>
 </div>
 </div></div>
-<footer id="ft"><span>문의 : <a href="mailto:eculee@daelim.ac.kr">eculee@daelim.ac.kr</a></span><span id="ftr"></span></footer>
+<footer id="ft"><span>문의 : <a href="mailto:eculee@daelim.ac.kr">eculee@daelim.ac.kr</a></span></footer>
 <svg id="ld"></svg><div id="ed"></div>
 <script>
 (function(){
@@ -782,7 +670,7 @@ if(hb){hb.insertBefore(mkb('bres','🎨 저항 색띠','저항 색띠로 저항�
 })();
 </script>
 <script>
-window.__SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;if(window.LIC&&LIC.blocked)throw new Error('LICENSE_BLOCKED');
+
 let COLS=30;const $=i=>document.getElementById(i),X0=150,DX=24,VT=.0517,IS=1.1e-18,WC=['#e53935','#1e88e5','#43a047','#fb8c00','#8e24aa'];
 let sp=[],swk='tog',ledk='red',tool='op',first=null,comps=[],probes={r:null,b:null},sup={on:false,v:12},mode='off',uid=1,rng=null,kang=0,jk={r:null,b:null};
 const RF={VAC:{500:[1,1,'V'],1000:[1,0,'V']},V:{600:[1,0,'V'],200:[1,1,'V'],20:[1,2,'V'],2:[1,3,'V'],0.2:[1e3,1,'mV']},A:{0.0002:[1e6,1,'µA'],0.002:[1e3,3,'mA'],0.02:[1e3,2,'mA'],0.2:[1e3,1,'mA'],10:[1,2,'A']},R:{200:[1,1,'Ω'],2000:[1e-3,3,'kΩ'],20000:[1e-3,2,'kΩ'],200000:[1e-3,1,'kΩ'],2000000:[1e-6,3,'MΩ']}};
