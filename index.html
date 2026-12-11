@@ -991,7 +991,7 @@ function refresh(){
  $('lcd').textContent=t;$('lcd').style.fontSize=/[가-힣]/.test(t)&&t.length>4?'16px':t.length>7?'24px':'30px';$('ann').textContent={off:'',V:'DC  V',VAC:'AC  V',A:'DC  A',R:'Ω',CT:'•)))  Ω',C:'CAP'}[mode]+(rng==null&&('VAR'.includes(mode)||mode==='VAC')?'  AUTO':'');$('kn').setAttribute('transform','rotate('+kang+' 110 215)');
  $('mh').textContent=(mode==='A'&&rng===10?'10A 범위: 빨강 리드는 10ADC 단자에 꽂습니다(측정 후 VΩmA로 복귀). ':'')+{off:'① 잭을 클릭해 리드 연결(검정→COM, 빨강→VΩmA/10ADC) ② 다이얼 숫자로 범위 선택 ③ 프로브 버튼으로 보드에 접촉',V:'전압계: 측정할 부품과 병렬. 빨강=+, 검정=−',VAC:'교류 전압계(V~, 500V·1000V 범위): 부품과 병렬로 연결합니다. 이 실습 회로의 전원은 직류라 교류 성분이 없어 0V로 표시됩니다.',A:rng===10?'회로를 끊고 직렬 연결.':'전류계: 회로를 끊고 직렬로 연결. 부품 양단에 병렬로 붙이면 쇼트 위험!',R:'저항계: 전원 OFF, 부품 양단에 프로브 접촉 (LED는 개방으로 표시)',CT:'도통시험: 전원 OFF 후 두 점에 프로브 접촉. 50Ω 미만이면 삐— 소리가 납니다.',C:'콘덴서 용량: 전원 OFF 후 콘덴서 양단에 프로브 접촉. 병렬은 합, 직렬은 감소합니다.'}[mode];
  $('cl').innerHTML=comps.map(c=>cs(c,r)).join('');$('ll').innerHTML=labels(r);
- $('pl').innerHTML=['r','b'].map(k=>{const p=probes[k];if(!p)return'';const col=k==='r'?'#e53935':'#222',jx=k==='r'?410:500;return `<g data-p="${k}"><circle cx="${p.x}" cy="${p.y}" r="7" fill="${col}" stroke="#fff" stroke-width="2" pointer-events="none"/><circle class="hit" cx="${p.x}" cy="${p.y}" r="11" fill="transparent"/></g>`}).join('');
+ $('pl').innerHTML=['r','b'].map(k=>{const p=probes[k];if(!p)return'';const a=k==='r'?24:-24,rot=p.y<100?180-a:a,rd=rot*Math.PI/180,ax=p.x+77*Math.sin(rd),ay=p.y-77*Math.cos(rd);return `<g data-p="${k}"><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="1" fill="none" pointer-events="none"/><g transform="translate(${p.x} ${p.y}) rotate(${rot}) scale(1.35)" pointer-events="none" style="filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.55))">${PRB(k)}</g><circle cx="${p.x}" cy="${p.y}" r="3.2" fill="none" stroke="#fff" stroke-width="1.2" pointer-events="none" opacity=".9"/><circle class="hit" cx="${p.x}" cy="${p.y}" r="11" fill="transparent"/></g>`}).join('');
  $('sv').textContent=(sup.on?r.vs.toFixed(2):'0.00')+' V '+(sup.on?'ON':'OFF');
  $('pw').textContent='전원 '+(sup.on?'ON':'OFF');$('pw').className=sup.on?'on':'';
  $('msg').innerHTML=[...m].join('<br>');leads()}
@@ -1047,11 +1047,22 @@ $('dmm').addEventListener('click',e=>{const j=e.target.closest('.jk');if(j){cons
  const t=e.target.closest('[data-m],#kn');if(!t)return;if(t.id==='kn'){mode={off:'V',V:'VAC',VAC:'A',A:'R',R:'CT',CT:'C',C:'off'}[mode];rng=null;kang=KA[mode]}
  else{mode=t.dataset.m;rng=t.dataset.r?+t.dataset.r:null;kang=rng?Math.atan2(+t.getAttribute('x')-110,215-+t.getAttribute('y'))*180/Math.PI:KA[mode]}
  refresh()});
+/* 실제 멀티미터 테스트 프로브 모양 (끝이 원점, 손잡이는 -y 방향, 길이 약 55) */
+function PRB(k){const r=k==='r',c1=r?'#d32f2f':'#232323',c2=r?'#ff8a80':'#7a7a7a',c3=r?'#7f0000':'#9aa0a6',c4=r?'#9c1c1c':'#0d0d0d';
+ let g=`<polygon points="-1.15,-9 1.15,-9 0,0" fill="#d9dce1" stroke="#7d838b" stroke-width=".35"/>`;
+ g+=`<rect x="-2" y="-13" width="4" height="4.4" rx=".8" fill="${c4}" stroke="${c3}" stroke-width=".4"/>`;
+ g+=`<rect x="-5.2" y="-16.8" width="10.4" height="3.8" rx="1.4" fill="${c1}" stroke="${c3}" stroke-width=".5"/>`;
+ g+=`<polygon points="-3.6,-22 3.6,-22 2.6,-16.8 -2.6,-16.8" fill="${c1}" stroke="${c3}" stroke-width=".5"/>`;
+ g+=`<rect x="-3.7" y="-55" width="7.4" height="33.5" rx="2.6" fill="${c1}" stroke="${c3}" stroke-width=".6"/>`;
+ for(let y=-50;y<=-28;y+=3.2)g+=`<line x1="-3.7" x2="3.7" y1="${y}" y2="${y}" stroke="${c4}" stroke-width=".7"/>`;
+ g+=`<rect x="-2.3" y="-53" width="1.3" height="29" rx=".65" fill="${c2}" opacity=".55"/>`;
+ g+=`<rect x="-2.2" y="-58" width="4.4" height="4" rx="1.2" fill="${c4}" stroke="${c3}" stroke-width=".4"/>`;
+ return g}
 function leads(){const cr=el=>{const b=el.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
  [['jr','r','#e53935'],['ja','r','#e53935'],['jb','b','#555']].forEach(([id,k,c])=>{const on=jk[k]===id;$(id).setAttribute('fill',on?c:'#000');$(id).setAttribute('stroke',on?'#ddd':'#666')});
  $('ld').innerHTML=['r','b'].map(k=>{if(!jk[k])return'';const col=k==='r'?'#e53935':'#666',[jx,jy]=cr($(jk[k])),pe=probes[k]&&document.querySelector(`#pl [data-p="${k}"] circle`);
   if(pe){const[x,y]=cr(pe);return `<path d="M${x} ${y} C${x} ${y+120} ${jx-60} ${jy-60} ${jx} ${jy}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>`}
-  const ex=jx+(k==='r'?22:-22),ey=jy+46;return `<path d="M${jx} ${jy} C${jx} ${jy+30} ${ex} ${ey-20} ${ex} ${ey}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" opacity=".9"/><rect x="${ex-3.5}" y="${ey}" width="7" height="16" rx="2" fill="${col}"/><line x1="${ex}" x2="${ex}" y1="${ey+16}" y2="${ey+24}" stroke="#bbb" stroke-width="2"/>`}).join('')}
+  const ex=jx+(k==='r'?22:-22),ey=jy+46;return `<path d="M${jx} ${jy} C${jx} ${jy+30} ${ex} ${ey-20} ${ex} ${ey}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" opacity=".9"/><g transform="translate(${ex} ${ey+60}) scale(1.1)" style="filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.5))">${PRB(k)}</g>`}).join('')}
 addEventListener('resize',leads);
 function setV(v){v=Math.round(Math.min(100,Math.max(0,+v||0))*10)/10;sup.v=v;$('vs').value=v;$('vn').value=v.toFixed(1);refresh()}
 $('vs').oninput=()=>setV($('vs').value);$('vn').onchange=()=>setV($('vn').value);
