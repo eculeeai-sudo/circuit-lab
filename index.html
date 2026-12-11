@@ -176,11 +176,67 @@ body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #s{touch-action:manipulation}
 @media(hover:none){.h:hover{fill:var(--hole)}.jk:hover{stroke:inherit}button:hover:not(:disabled){filter:none}}
 @media(pointer:coarse){button,select{min-height:34px}#ed input,#ed select,#ed button{min-height:34px;font-size:16px}#ed{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto}}
+
+/* ===== 태블릿 최적화 레이아웃 (html.tb) — 노트북(기본) 화면은 그대로 두고, 태블릿에서만 적용 ===== */
+#bmsn,#bdm{display:none}
+#lmode{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}#lmode button{padding:0 8px;font-size:11px;min-height:0!important;line-height:14px;box-shadow:none}
+@media(min-width:821px){
+html.tb{--rg:6px}
+html.tb body{font-size:14px;padding:4px 8px 2px}
+html.tb #app{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto minmax(56px,1fr);column-gap:10px;row-gap:6px;align-content:start}
+html.tb #main{display:contents}
+/* 1행: 제목 + 도구 버튼 (한 줄) */
+html.tb header{grid-column:1/-1;grid-row:1;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:0}
+html.tb header>div:first-child{flex-wrap:nowrap;gap:10px;align-items:baseline;min-width:0;overflow:hidden}
+html.tb header h1{font-size:18px}
+html.tb header>div:first-child>span{display:none}
+html.tb #hbtn{flex:none;flex-wrap:nowrap;gap:5px}
+html.tb #hbtn button{padding:4px 9px;font-size:13px}
+html.tb #bmsn,html.tb #bdm{display:inline-block}
+/* 2행: 부품 탭 (한 줄) */
+html.tb #tools{grid-column:1/-1;grid-row:2;margin:0;flex-wrap:nowrap;gap:4px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 4px;scrollbar-width:none}
+html.tb #tools::-webkit-scrollbar{display:none}
+html.tb #tools button{flex:none;white-space:nowrap;padding:6px 9px;font-size:13.5px}
+html.tb #tools button[style]{margin-left:0!important;margin-right:0!important}
+html.tb #tools [data-t="op"]{margin-right:10px!important}
+html.tb #tools [data-t="del"]{margin-left:10px!important}
+/* 3행: 브레드보드 선택 · 부품 옵션 · 안내문 (높이 고정 → 보드 크기가 흔들리지 않음) */
+html.tb #frow{grid-column:1;grid-row:3;margin:0;height:78px;min-height:0;overflow:hidden;font-size:12.5px;align-items:flex-start}
+html.tb #frow #hint{font-size:12.5px;line-height:1.35;max-height:100%;height:100%;overflow:auto;margin:0}
+/* 4행: 브레드보드 — 남는 공간에 꽉 차게 (크기는 JS가 --bh, --ar 로 지정) */
+html.tb #sw{grid-column:1;grid-row:4;margin:0;flex:none;display:flex;justify-content:center;align-items:flex-start;min-height:0}
+html.tb #s{width:min(100%,calc(var(--bh,400px)*var(--ar,2.56)));height:auto;max-height:none;aspect-ratio:var(--ar,2.56);flex:none}
+/* 5행: 선택 부품 목록 · 메시지 (남는 높이를 모두 사용) */
+html.tb #bt{grid-column:1;grid-row:5;margin:0;height:auto;min-height:0;max-height:none;font-size:13px;line-height:1.5}
+html.tb #bt #lg,html.tb #bt #msg{max-height:none;height:auto;padding:4px 8px}
+/* 오른쪽: 프로브 + 멀티테스터 (실습 미션은 팝업으로) */
+html.tb #side{grid-column:2;grid-row:3/6;--dh:var(--tdh,340px);width:calc(var(--dh)*260/384 + 8px);min-height:0;contain:size;overflow:auto;padding:3px;margin:0;gap:6px}
+html.tb #pbar{width:auto;margin:0;flex-wrap:nowrap;gap:4px}
+html.tb #pbar button{font-size:13px}
+html.tb #pbar #snd{flex:0 0 46px;width:46px;margin:0;padding:6px 2px;font-size:11px;line-height:1.2}
+html.tb #dmm{height:var(--dh)}
+html.tb #mh{height:auto;font-size:11.5px;line-height:1.4;overflow:visible;margin:0}
+html.tb #side>.p{display:none}
+html.tb.msn #side>.p{display:block;position:fixed;z-index:40;right:12px;top:84px;width:min(440px,62vw);max-height:calc(100vh - 100px);overflow:auto;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+html.tb.msn #side>.p #mmx{display:inline-block}
+#mmx{display:none;margin-left:6px}
+/* 멀티테스터 숨기기 → 브레드보드 최대 */
+html.tb.nodm #side{display:none}
+html.tb.nodm #app{grid-template-columns:minmax(0,1fr)}
+html.tb.nodm #ld{display:none}
+html.tb #ft{margin:0;padding-top:1px}
+}
+@media(min-width:821px) and (max-width:999px){html.tb #tools{flex-wrap:wrap;overflow:visible}html.tb header>div:first-child>#org{display:none}}
+
+/* 직류전원 +/− 단자: 라이트·다크 모두에서 잘 보이는 색 */
+.h[data-k="s+"]{fill:#e53935;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 2px rgba(0,0,0,.55))}
+.h[data-k="s-"]{fill:#1e88e5;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 2px rgba(0,0,0,.55))}
+.h[data-k="s+"]:hover,.h[data-k="s-"]:hover{fill:#ffd54f}
 </style>
 
 
 </head><body>
-<div id="app"><div id="main"><header><div><div id="org">대림대학교 미래자동차공학부</div><h1>⚡ 가상 전기회로실습</h1><span>직류회로 기초 (브레드보드 + 멀티미터)</span></div><div id="hbtn"><button id="bsave" title="현재 회로 저장 (Ctrl+S)">💾 저장</button><button id="bload" title="저장한 회로 불러오기">📂 불러오기</button><button id="bfs" title="전체화면 전환">⛶ 전체화면</button></div></header>
+<div id="app"><div id="main"><header><div><div id="org">대림대학교 미래자동차공학부</div><h1>⚡ 가상 전기회로실습</h1><span>직류회로 기초 (브레드보드 + 멀티미터)</span></div><div id="hbtn"><button id="bsave" title="현재 회로 저장 (Ctrl+S)">💾 저장</button><button id="bload" title="저장한 회로 불러오기">📂 불러오기</button><button id="bfs" title="전체화면 전환">⛶ 전체화면</button><button id="bmsn" title="실습 미션 보기/닫기">📋 실습 미션</button><button id="bdm" title="멀티테스터를 숨기면 브레드보드가 크게 보입니다">📟 측정기 숨기기</button></div></header>
 <div class="bar" id="tools">
 <button data-t="op" class="on" style="margin-right:24px">조작(스위치)</button><button data-t="wire">도선</button><button data-t="res">저항</button><button data-t="fuse">휴즈</button><button data-t="sw">스위치</button>
 <datalist id="rl"><option value="1"><option value="1.2"><option value="1.5"><option value="1.8"><option value="2.2"><option value="2.7"><option value="3.3"><option value="3.9"><option value="4.7"><option value="5.6"><option value="6.8"><option value="8.2"><option value="10"><option value="12"><option value="15"><option value="18"><option value="22"><option value="27"><option value="33"><option value="39"><option value="47"><option value="56"><option value="68"><option value="82"><option value="100"><option value="120"><option value="150"><option value="180"><option value="220"><option value="270"><option value="330"><option value="390"><option value="470"><option value="560"><option value="680"><option value="820"></datalist>
@@ -207,7 +263,7 @@ body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 </ol>
 </div>
 </div></div>
-<footer id="ft"><span>문의 : <a href="mailto:eculee@daelim.ac.kr">eculee@daelim.ac.kr</a></span></footer>
+<footer id="ft"><span>문의 : <a href="mailto:eculee@daelim.ac.kr">eculee@daelim.ac.kr</a></span><span id="lmode" title="화면 배치 선택">화면 배치 <button data-m="auto">자동</button><button data-m="laptop">노트북</button><button data-m="tablet">태블릿</button></span></footer>
 <svg id="ld"></svg><div id="ed"></div>
 <script>
 (function(){
@@ -684,7 +740,7 @@ if(!Object.prototype.hasOwnProperty.call(BOARDS,t))t='half';
 const B=BOARDS[t];BTYPE=t;COLS=B.cols;RAILS=B.rails;
 for(const k in H)delete H[k];hh='';
 const BW=44+(COLS-1)*DX,top=RAILS?26:80,bot=RAILS?362:322,xa=X0-10,xb=X0+(COLS-1)*DX+10;VBW=128+BW+32;
-let bd=`<rect x="14" y="26" width="96" height="124" rx="8" fill="var(--bg)" stroke="var(--bd)" filter="url(#dsh)"/><text x="62" y="42" text-anchor="middle" class="lb" style="font-size:12px">직류전원</text><text x="40" y="63" class="lb" fill="#e53935" style="fill:#e53935;font-size:13px">+</text><text x="40" y="113" class="lb" style="font-size:13px">−</text><text id="sv" x="62" y="139" text-anchor="middle" class="lb" style="font-size:11px"></text>`;
+let bd=`<rect x="14" y="26" width="96" height="124" rx="8" fill="var(--bg)" stroke="var(--bd)" filter="url(#dsh)"/><text x="62" y="42" text-anchor="middle" class="lb" style="font-size:12px">직류전원</text><text x="40" y="63" class="lb" fill="#e53935" style="fill:#e53935;font-size:13px;font-weight:700">+</text><text x="40" y="113" class="lb" style="fill:#1e88e5;font-size:13px;font-weight:700">−</text><text id="sv" x="62" y="139" text-anchor="middle" class="lb" style="font-size:11px"></text>`;
 bd+=`<rect x="128" y="${top}" width="${BW}" height="${bot-top}" rx="8" fill="var(--board)" filter="url(#dsh)"/><rect x="128" y="198" width="${BW}" height="22" fill="var(--gap)"/>`;
 if(RAILS)bd+=`<line x1="${xa}" x2="${xb}" y1="36" y2="36" stroke="#e53935" stroke-width="2"/><line x1="${xa}" x2="${xb}" y1="70" y2="70" stroke="#1e88e5" stroke-width="2"/><line x1="${xa}" x2="${xb}" y1="322" y2="322" stroke="#e53935" stroke-width="2"/><line x1="${xa}" x2="${xb}" y1="356" y2="356" stroke="#1e88e5" stroke-width="2"/>`;
 for(let c=1;c<=COLS;c++){const x=X0+(c-1)*DX;
@@ -1208,4 +1264,45 @@ document.addEventListener('fullscreenchange',fsu);document.addEventListener('web
   setTimeout(()=>dispatchEvent(new Event('resize')),300)}
  fit();addEventListener('orientationchange',()=>setTimeout(fit,200));matchMedia('(orientation: landscape)').addEventListener('change',fit);
  document.addEventListener('gesturestart',e=>e.preventDefault())})();
-</script></body></html>
+</script>
+<script>
+/* ===== 화면 배치: 자동(태블릿이면 태블릿 배치) / 노트북 / 태블릿 ===== */
+(function(){
+ const de=document.documentElement,$=id=>document.getElementById(id),KEY='vcl.layout',DK='vcl.dm';
+ const coarse=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<1100);
+ let pref='auto',nodm=false;
+ try{const q=new URLSearchParams(location.search).get('mode');if(q==='tablet'||q==='laptop'||q==='auto'){pref=q;localStorage.setItem(KEY,q)}else pref=localStorage.getItem(KEY)||'auto';nodm=localStorage.getItem(DK)==='1'}catch(e){}
+ if(pref!=='tablet'&&pref!=='laptop')pref='auto';
+ const wide=()=>innerWidth>=821,isTb=()=>pref==='tablet'||(pref==='auto'&&coarse);
+ const BTMIN=56;
+ function place(){const s=$('snd'),pb=$('pbar'),dm=$('dmm');if(!s||!pb||!dm)return;const want=de.classList.contains('tb')&&wide()?pb:dm;if(s.parentNode!==want)want.appendChild(s)}
+ function fit(){
+  place();
+  if(!(de.classList.contains('tb')&&wide())){['--bh','--tdh','--ar'].forEach(v=>de.style.removeProperty(v));return}
+  de.style.setProperty('--tdh',Math.max(290,Math.min(380,innerHeight-310))+'px');
+  const h=e=>e?e.offsetHeight:0,hd=document.querySelector('header');
+  const avail=$('app').clientHeight-h(hd)-h($('tools'))-h($('frow'))-6*4-BTMIN;
+  de.style.setProperty('--bh',Math.max(180,avail)+'px');
+  const vb=(($('s').getAttribute('viewBox'))||'').trim().split(/\s+/).map(Number);
+  if(vb.length===4&&vb[3]>0)de.style.setProperty('--ar',(vb[2]/vb[3]).toFixed(4));
+ }
+ function tell(){dispatchEvent(new Event('resize'))}
+ function apply(){
+  de.classList.toggle('tb',isTb());de.classList.toggle('nodm',nodm);
+  if(!isTb())de.classList.remove('msn');
+  document.querySelectorAll('#lmode button').forEach(b=>b.classList.toggle('on',b.dataset.m===pref));
+  const bd=$('bdm');if(bd)bd.textContent=nodm?'📟 측정기 보이기':'📟 측정기 숨기기';
+  fit();
+ }
+ document.querySelectorAll('#lmode button').forEach(b=>b.onclick=()=>{pref=b.dataset.m;try{localStorage.setItem(KEY,pref)}catch(e){}apply();setTimeout(()=>{fit();tell()},50)});
+ const bd=$('bdm');if(bd)bd.onclick=()=>{nodm=!nodm;try{localStorage.setItem(DK,nodm?'1':'0')}catch(e){}apply();setTimeout(()=>{fit();tell()},50)};
+ const bm=$('bmsn');if(bm)bm.onclick=()=>de.classList.toggle('msn');
+ {const mh=document.getElementById('mhd');if(mh){const x=document.createElement('button');x.id='mmx';x.textContent='✕ 닫기';x.onclick=()=>de.classList.remove('msn');mh.appendChild(x)}}
+ addEventListener('resize',()=>{fit()});addEventListener('orientationchange',()=>setTimeout(()=>{fit();tell()},250));
+ if(window.ResizeObserver){const ro=new ResizeObserver(()=>fit());['tools','frow'].forEach(i=>{const e=$(i);if(e)ro.observe(e)});const hd=document.querySelector('header');if(hd)ro.observe(hd)}
+ if(window.MutationObserver){new MutationObserver(fit).observe($('s'),{attributes:true,attributeFilter:['viewBox']})}
+ apply();setTimeout(()=>{fit();tell()},400);setTimeout(fit,1200);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fit());
+})();
+</script>
+</body></html>
