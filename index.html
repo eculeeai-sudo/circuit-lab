@@ -175,6 +175,12 @@ body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #s,#dmm,button,.bar,#tools,#tb2,#pbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #s{touch-action:manipulation}
 @media(hover:none){.h:hover{fill:var(--hole)}.jk:hover{stroke:inherit}button:hover:not(:disabled){filter:none}}
+/* ▲▼ 값 조절 버튼 (태블릿용) */
+.stp{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;white-space:nowrap}
+.stp .sb{display:inline-flex;flex-direction:column;gap:2px}
+.stp .sb button{padding:0!important;width:30px;height:19px;min-height:0!important;line-height:1;font-size:10px;border-radius:5px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media(pointer:coarse){.stp .sb button{width:46px;height:27px;font-size:14px}}
+#vn{-moz-appearance:textfield;appearance:textfield}#vn::-webkit-inner-spin-button,#vn::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 @media(pointer:coarse){button,select{min-height:34px}#ed input,#ed select,#ed button{min-height:34px;font-size:16px}#ed{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto}}
 
 /* ===== 태블릿 최적화 레이아웃 (html.tb) — 노트북(기본) 화면은 그대로 두고, 태블릿에서만 적용 ===== */
@@ -1067,11 +1073,47 @@ addEventListener('resize',leads);
 function setV(v){v=Math.round(Math.min(100,Math.max(0,+v||0))*10)/10;sup.v=v;$('vs').value=v;$('vn').value=v.toFixed(1);refresh()}
 $('vs').oninput=()=>setV($('vs').value);$('vn').onchange=()=>setV($('vn').value);
 $('vn').addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();setV(sup.v+(e.key==='ArrowUp'?1:-1)*(e.shiftKey?1:.1))}});
+addSteppers($('pwp'));addSteppers($('fvwrap'));
 $('pw').onclick=()=>{sup.on=!sup.on;refresh()};
 $('fix').onclick=()=>{snap();comps.forEach(c=>{c.burnt=false;delete c.flt;delete c.fv;delete c.why});refresh()};
 $('clr').onclick=()=>{snap();comps=[];probes={r:null,b:null};jk={r:null,b:null};sup.on=false;first=null;sp=[];sel();refresh()};
 $('ex').onclick=()=>{const f0=$('fsel').value;$('fsel').value='';snap();comps=[];probes={r:null,b:null};sup.on=false;if(RAILS){mk('wire','s+','tp1');mk('wire','s-','tm1');mk('wire','tp3','a3');mk('bulb','b3','b7',12);comps[comps.length-1].pw=5;mk('sw','d7','d10');mk('wire','tm10','a10')}else{mk('wire','s+','a3');mk('bulb','b3','b7',12);comps[comps.length-1].pw=5;mk('sw','d7','d10');mk('wire','s-','a10')}$('fsel').value=f0;refresh()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){first=null;sp=[];sel();$('ed').style.display='none'}});
+/* ===== ▲▼ 값 조절 버튼 ===== */
+const SUP_STEP=1,E12S=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2],E6S=[1,1.5,2.2,3.3,4.7,6.8],LIMX={evr:[1,1000],hfe:[10,1000]};
+function serNext(v,dir,S){if(!(v>0))v=1;const k=Math.floor(Math.log10(v)+1e-9);let b=null;for(let d=k-1;d<=k+1;d++)for(const m of S){const x=+(m*Math.pow(10,d)).toPrecision(3);if(dir>0?x>v*1.0001:x<v*.9999){if(b==null||(dir>0?x<b:x>b))b=x}}return b}
+function stepInput(inp,c,dir){
+ const id=inp.id,fire=(el,n)=>el.dispatchEvent(new Event(n,{bubbles:true}));
+ if(inp.type==='range'){const s=+inp.step||1,o=+inp.value,v=Math.min(+inp.max,Math.max(+inp.min,o+dir*s));if(v===o)return false;inp.value=v;fire(inp,'input');return true}
+ if(id==='vn'){const o=sup.v;setV((+inp.value||0)+dir*SUP_STEP);return sup.v!==o}
+ const eu=id==='ei'?$('eu'):null;
+ if(eu&&c&&(c.t==='res'||c.t==='cap')){
+  const k=c.t;let base=pv(inp.value,k)*(+eu.value);if(!(base>0))base=c.val;
+  const nx=serNext(base,dir,k==='res'?E12S:E6S),L=LIM[k];if(nx==null||nx<L[0]||nx>L[1])return false;
+  const u=k==='res'?(nx>=1e6?1e6:nx>=1e3?1e3:1):(nx>=1e3?1e3:nx>=1?1:nx>=1e-3?1e-3:1e-6);
+  eu.value=u;inp.value=nm(nx/u);fire(inp,'input');fire(eu,'input');return true}
+ const wk=id==='efv'||id==='fval',parse=t=>wk?pv(t,'wire'):parseFloat(t);
+ const kind=id==='ei'?(c&&c.t):id==='ew'?(c&&c.t==='bulb'?'bulbw':'motw'):wk?'wire':id==='evr'?'evr':id==='ehf'?'hfe':null;
+ const lim=LIM[kind]||LIMX[kind],dl=inp.getAttribute('list')&&document.getElementById(inp.getAttribute('list'));
+ const L=dl?[...dl.options].map(o=>parse(o.value)).filter(x=>x>0).sort((a,b)=>a-b):[];
+ let v=parse(inp.value),nx=null;
+ if(!(v>0)){nx=L.length?L[0]:null}
+ else{nx=dir>0?L.find(x=>x>v*1.0001):[...L].reverse().find(x=>x<v*.9999);if(nx==null&&kind!=='fuse')nx=serNext(v,dir,E12S)}
+ if(nx==null||(lim&&(nx<lim[0]||nx>lim[1])))return false;
+ inp.value=wk?(nx>=1e6?nm(nx/1e6)+'M':nx>=1e3?nm(nx/1e3)+'k':nm(nx)):nm(nx);fire(inp,'input');return true}
+function addSteppers(root,c){
+ root.querySelectorAll('input[type=range],input[type=number],input[list]').forEach(inp=>{
+  if(inp.id==='vs'||inp.closest('.stp'))return;
+  const w=document.createElement('span'),sb=document.createElement('span');w.className='stp';sb.className='sb';
+  inp.parentNode.insertBefore(w,inp);w.appendChild(inp);w.appendChild(sb);
+  [['▲',1,'값 올리기'],['▼',-1,'값 내리기']].forEach(([t,d,lb])=>{
+   const b=document.createElement('button');b.type='button';b.textContent=t;b.title=b.ariaLabel=lb;sb.appendChild(b);
+   let tm=0,iv=0;const stop=()=>{clearTimeout(tm);clearInterval(iv)};
+   b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();stop();stepInput(inp,c,d);tm=setTimeout(()=>{iv=setInterval(()=>{if(!stepInput(inp,c,d))stop()},110)},420)});
+   ['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,stop));
+   b.addEventListener('contextmenu',e=>e.preventDefault());
+   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stepInput(inp,c,d)}});
+  })})}
 function edit(c,e){const ed=$('ed'),opt=(a,v,f)=>a.map(x=>`<option value="${x}"${x===v?' selected':''}>${f(x)}</option>`).join('');
  const U={res:[[1,'Ω'],[1e3,'kΩ'],[1e6,'MΩ']],cap:[[1e-6,'pF'],[1e-3,'nF'],[1,'µF'],[1e3,'mF']]}[c.t];
  let uv=1,head,rows='';
@@ -1093,7 +1135,7 @@ function edit(c,e){const ed=$('ed'),opt=(a,v,f)=>a.map(x=>`<option value="${x}"$
  if(showF&&c.t==='wire')rows+=`<span id="efvl">저항값</span><span id="efvw"><input id="efv" list="wrl" value="${nm(c.fv||10)}"> Ω</span>`;
  if('cap dio led'.split(' ').includes(c.t))rows+=`<span>극성</span><button id="erev" type="button">⇄ 극성 방향 반전</button>`;
  ed.innerHTML=`<div class="edh" title="드래그해서 이동" style="font-weight:700;margin-bottom:6px;cursor:move;user-select:none;touch-action:none">⠿ ${head}</div><div style="display:grid;grid-template-columns:auto auto;gap:5px 8px;align-items:center">${rows}</div><div style="margin-top:8px;text-align:right"><button id="eok" class="on">적용</button> <button id="ex2">닫기</button></div>`;
- ed.style.display='block';const W=ed.offsetWidth;ed.style.left=Math.max(8,Math.min(innerWidth-W-8,e.clientX-W/2))+'px';ed.style.top=Math.max(8,e.clientY-ed.offsetHeight-14)+'px';
+ addSteppers(ed,c);ed.style.display='block';const W=ed.offsetWidth;ed.style.left=Math.max(8,Math.min(innerWidth-W-8,e.clientX-W/2))+'px';ed.style.top=Math.max(8,e.clientY-ed.offsetHeight-14)+'px';
  const eh=ed.querySelector('.edh');eh.onpointerdown=e=>{if(e.button)return;e.preventDefault();const r=ed.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;eh.setPointerCapture(e.pointerId);
  eh.onpointermove=m=>{ed.style.left=Math.max(0,Math.min(innerWidth-ed.offsetWidth,m.clientX-dx))+'px';ed.style.top=Math.max(0,Math.min(innerHeight-ed.offsetHeight,m.clientY-dy))+'px'};
  eh.onpointerup=eh.onpointercancel=()=>{eh.onpointermove=null}};
