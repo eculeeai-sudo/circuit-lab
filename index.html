@@ -238,6 +238,34 @@ html.tb #ft{margin:0;padding-top:1px}
 .h[data-k="s+"]{fill:#e53935;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 2px rgba(0,0,0,.55))}
 .h[data-k="s-"]{fill:#1e88e5;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 2px rgba(0,0,0,.55))}
 .h[data-k="s+"]:hover,.h[data-k="s-"]:hover{fill:#ffd54f}
+/* 전원 패널 높이 축소 */
+#pwp{padding:4px 6px 5px;line-height:1.25}
+#pwp input[type=range]{margin:1px 0;height:18px}
+#pwp #vn{width:40px!important;padding:2px!important}
+#pwp .stp{gap:2px}#pwp .stp .sb{gap:1px}
+#pwp .stp .sb button{width:30px;height:20px;font-size:10px}
+#pwp #pw{margin-top:3px!important;padding:3px 2px;min-height:28px}
+#fix{margin-top:4px;padding:3px 2px;line-height:1.25}
+/* 도구 버튼 가로폭 축소 */
+#app #tools{gap:3px;justify-content:flex-start}
+#app #tools button[data-t],#app #tools #undo,#app #tools #clr{flex:0 0 auto;min-width:0;padding-left:5px;padding-right:5px;margin-left:0!important;margin-right:0!important;white-space:nowrap}
+#app #tools button[data-t="op"]{margin-right:6px!important}
+#app #tools button[data-t="del"]{margin-left:8px!important}
+/* 브레드보드 선택과 고장 표시를 한 줄로 */
+#frow #fbar .frw:first-child{flex-wrap:nowrap;gap:10px}
+#fbar #bbsel{width:100px}
+#fbar #fsel{width:104px}
+#frow #fbar .frw:first-child{gap:8px}
+/* 한 화면 맞춤 */
+@media(min-width:821px){
+html.tb body{height:100vh;height:100dvh;padding:4px 6px}
+html.tb #app{column-gap:6px}
+html.tb.pt body{height:auto;min-height:100dvh;overflow:auto}
+html.tb.pt #app{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+html.tb.pt #tools{flex-wrap:wrap;overflow:visible}
+html.tb.pt #bt{min-height:56px}
+html.tb.pt #side{grid-column:1;grid-row:6;justify-self:center;contain:none;overflow:visible}
+}
 </style>
 
 
@@ -249,7 +277,7 @@ html.tb #ft{margin:0;padding-top:1px}
 <button data-t="cap">콘덴서</button><datalist id="cl2"><option value="1"><option value="2.2"><option value="3.3"><option value="4.7"><option value="10"><option value="22"><option value="33"><option value="47"><option value="100"><option value="220"><option value="330"><option value="470"></datalist> <button data-t="led">LED</button><button data-t="dio">다이오드</button><button data-t="bjt">TR·MOSFET·IGBT</button><button data-t="bulb">전구</button><datalist id="bl"><option value="1.5"><option value="3"><option value="5"><option value="6"><option value="12"><option value="24"><option value="48"><option value="100"></datalist><datalist id="pwl"><option value="0.5"><option value="1"><option value="1.5"><option value="2"><option value="3"><option value="5"><option value="10"><option value="25"><option value="40"><option value="60"><option value="100"></datalist><button data-t="mot">모터</button><button data-t="sol">솔레노이드</button>
 <button data-t="del" style="margin-left:40px">삭제</button><button id="undo" disabled title="직전 작업 취소 (Ctrl+Z)">↩ 되돌리기</button><button id="clr">전체 지우기</button>
 </div>
-<div id="frow"><div id="fbar" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;margin:4px 0;min-height:30px;flex:none"><div class="frw"><label>브레드보드 <select id="bbsel" style="font:inherit;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)"></select></label></div><div class="frw"><label id="bwrap" style="display:none"><span id="bwl">소자 종류</span> <select id="bsel" style="font:inherit;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)"></select></label><label id="fuwrap" style="display:none"><span id="fulb">휴즈 용량</span> <select id="fusel"></select></label><label id="tmwrap" style="display:none">동작 온도 <select id="tmsel"></select></label><label id="fwrap" style="display:none">넣을 부품 상태 <select id="fsel" style="font:inherit;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)"></select></label><label id="fvwrap" style="display:none">저항값 <input id="fval" list="wrl" value="10" style="width:70px;font:inherit;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)"> Ω</label><datalist id="wrl"><option value="0.5"><option value="1"><option value="10"><option value="100"><option value="1k"><option value="10k"><option value="100k"></datalist><label><input type="checkbox" id="fshow" checked> 고장 표시</label></div></div>
+<div id="frow"><div id="fbar" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;margin:4px 0;min-height:30px;flex:none"><div class="frw"><label>보드 <select id="bbsel" aria-label="브레드보드" style="font:inherit;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)"></select></label><label><input type="checkbox" id="fshow" checked> 고장 표시</label><label id="fwrap" style="display:none">상태 <select id="fsel" aria-label="넣을 부품 상태" title="넣을 부품 상태" style="font:inherit;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)"></select></label></div><div class="frw"><label id="bwrap" style="display:none"><span id="bwl">소자 종류</span> <select id="bsel" style="font:inherit;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)"></select></label><label id="fuwrap" style="display:none"><span id="fulb">휴즈 용량</span> <select id="fusel"></select></label><label id="tmwrap" style="display:none">동작 온도 <select id="tmsel"></select></label><label id="fvwrap" style="display:none">저항값 <input id="fval" list="wrl" value="10" style="width:70px;font:inherit;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)"> Ω</label><datalist id="wrl"><option value="0.5"><option value="1"><option value="10"><option value="100"><option value="1k"><option value="10k"><option value="100k"></datalist></div></div>
 <div id="hint"></div></div>
 <div id="sw"><svg id="s" viewBox="0 20 900 391" preserveAspectRatio="xMidYMid meet" class="op"></svg></div>
 <div id="bt"><div id="lg" aria-label="선정 부품 목록"></div><div id="msg" role="alert"></div></div></div>
@@ -739,14 +767,14 @@ const RF={VAC:{500:[1,1,'V'],1000:[1,0,'V']},V:{600:[1,0,'V'],200:[1,1,'V'],20:[
 const fRg=(m,v)=>{const[k,d,un]=RF[m][rng];return Math.abs(v)>rng?'OL':(v*k).toFixed(d)+' '+un};
 const H={};let hh='';
 function add(k,n,x,y,r){H[k]={n,x,y};hh+=`<circle class="h" data-k="${k}" cx="${x}" cy="${y}" r="${r||4.5}"/>`}
-const BOARDS={mini:{n:'미니 170홀 (17열 · 전원레일 없음)',cols:17,rails:false},half:{n:'하프 400홀 (30열 · 전원레일)',cols:30,rails:true},full:{n:'풀 830홀 (63열 · 전원레일)',cols:63,rails:true}},BKEY='dl_board_v1';
+const BOARDS={mini:{n:'미니 170홀',cols:17,rails:false},half:{n:'하프 400홀',cols:30,rails:true},full:{n:'풀 830홀',cols:63,rails:true}},BKEY='dl_board_v1';
 let BTYPE='half',RAILS=true,VBW=900,foBox=null;
 function setBoard(t){
 if(!Object.prototype.hasOwnProperty.call(BOARDS,t))t='half';
 const B=BOARDS[t];BTYPE=t;COLS=B.cols;RAILS=B.rails;
 for(const k in H)delete H[k];hh='';
 const BW=44+(COLS-1)*DX,top=RAILS?26:80,bot=RAILS?362:322,xa=X0-10,xb=X0+(COLS-1)*DX+10;VBW=128+BW+32;
-let bd=`<rect x="14" y="26" width="96" height="124" rx="8" fill="var(--bg)" stroke="var(--bd)" filter="url(#dsh)"/><text x="62" y="42" text-anchor="middle" class="lb" style="font-size:12px">직류전원</text><text x="40" y="63" class="lb" fill="#e53935" style="fill:#e53935;font-size:13px;font-weight:700">+</text><text x="40" y="113" class="lb" style="fill:#1e88e5;font-size:13px;font-weight:700">−</text><text id="sv" x="62" y="139" text-anchor="middle" class="lb" style="font-size:11px"></text>`;
+let bd=`<rect x="14" y="26" width="96" height="94" rx="8" fill="var(--bg)" stroke="var(--bd)" filter="url(#dsh)"/><text x="62" y="42" text-anchor="middle" class="lb" style="font-size:12px">직류전원</text><text x="40" y="64" class="lb" fill="#e53935" style="fill:#e53935;font-size:13px;font-weight:700">+</text><text x="40" y="92" class="lb" style="fill:#1e88e5;font-size:13px;font-weight:700">−</text><text id="sv" x="62" y="111" text-anchor="middle" class="lb" style="font-size:11px"></text>`;
 bd+=`<rect x="128" y="${top}" width="${BW}" height="${bot-top}" rx="8" fill="var(--board)" filter="url(#dsh)"/><rect x="128" y="198" width="${BW}" height="22" fill="var(--gap)"/>`;
 if(RAILS)bd+=`<line x1="${xa}" x2="${xb}" y1="36" y2="36" stroke="#e53935" stroke-width="2"/><line x1="${xa}" x2="${xb}" y1="70" y2="70" stroke="#1e88e5" stroke-width="2"/><line x1="${xa}" x2="${xb}" y1="322" y2="322" stroke="#e53935" stroke-width="2"/><line x1="${xa}" x2="${xb}" y1="356" y2="356" stroke="#1e88e5" stroke-width="2"/>`;
 for(let c=1;c<=COLS;c++){const x=X0+(c-1)*DX;
@@ -755,10 +783,10 @@ for(let c=1;c<=COLS;c++){const x=X0+(c-1)*DX;
  if(c==1||c%5==0)bd+=`<text x="${x}" y="98" text-anchor="middle" class="sm">${c}</text>`}
 for(let r=0;r<5;r++)bd+=`<text x="138" y="${114+18*r}" class="sm" text-anchor="middle">${'abcde'[r]}</text><text x="138" y="${236+18*r}" class="sm" text-anchor="middle">${'fghij'[r]}</text>`;
 if(RAILS)bd+=`<text x="138" y="47" class="sm" text-anchor="middle">+</text><text x="138" y="65" class="sm" text-anchor="middle">−</text><text x="138" y="333" class="sm" text-anchor="middle">+</text><text x="138" y="351" class="sm" text-anchor="middle">−</text>`;
-add('s+','S+',62,59,7);add('s-','S-',62,109,7);
+add('s+','S+',62,60,7);add('s-','S-',62,88,7);
 const sv=$('s');
 sv.innerHTML='<defs><filter id="dsh" x="-8%" y="-8%" width="116%" height="122%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".3"/></filter></defs>'+bd+hh+'<g id="cl"></g><g id="pl"></g><g id="ll"></g><g id="sl"></g>';
-if(!foBox){foBox=document.createElementNS('http://www.w3.org/2000/svg','foreignObject');foBox.setAttribute('x',14);foBox.setAttribute('y',158);foBox.setAttribute('width',96);foBox.setAttribute('height',185);foBox.appendChild($('pwp'));foBox.appendChild($('fix'))}
+if(!foBox){foBox=document.createElementNS('http://www.w3.org/2000/svg','foreignObject');foBox.setAttribute('x',14);foBox.setAttribute('y',128);foBox.setAttribute('width',96);foBox.setAttribute('height',185);foBox.appendChild($('pwp'));foBox.appendChild($('fix'))}
 sv.appendChild(foBox);
 sv.setAttribute('viewBox','0 20 '+VBW+' 352');
 const bs=$('bbsel');if(bs)bs.value=t;
@@ -1310,10 +1338,9 @@ document.addEventListener('fullscreenchange',fsu);document.addEventListener('web
 /* ===== 태블릿 화면 자동 맞춤: 가로 화면은 1200px 기준으로 확대·축소해 화면을 꽉 채움 ===== */
 (function(){const m=document.getElementById('vpm'),W=1200,touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1;if(!m||!touch)return;
  let last='';function fit(){const land=matchMedia('(orientation: landscape)').matches,sw=screen.width,sh=screen.height,dw=land?Math.max(sw,sh):Math.min(sw,sh);
-  let c='width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
-  if(land&&dw<W){const k=(dw/W).toFixed(4);c='width='+W+', initial-scale='+k+', minimum-scale='+k+', maximum-scale='+k+', user-scalable=no, viewport-fit=cover'}
+  const V=land?W:1000;let c='width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
+  if(Math.min(sw,sh)>=600&&dw<V){const k=(dw/V).toFixed(4);c='width='+V+', initial-scale='+k+', minimum-scale='+k+', maximum-scale='+k+', user-scalable=no, viewport-fit=cover'}
   if(c!==last){m.setAttribute('content',c);last=c}
-  const t=document.getElementById('toast');if(t&&!land&&dw<900&&!fit.w){fit.w=1;t.textContent='태블릿은 가로 화면으로 돌리면 실습 화면이 꽉 차게 보입니다.';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),4000)}
   setTimeout(()=>dispatchEvent(new Event('resize')),300)}
  fit();addEventListener('orientationchange',()=>setTimeout(fit,200));matchMedia('(orientation: landscape)').addEventListener('change',fit);
  document.addEventListener('gesturestart',e=>e.preventDefault())})();
@@ -1326,19 +1353,24 @@ document.addEventListener('fullscreenchange',fsu);document.addEventListener('web
  let pref='auto',nodm=false;
  try{const q=new URLSearchParams(location.search).get('mode');if(q==='tablet'||q==='laptop'||q==='auto'){pref=q;localStorage.setItem(KEY,q)}else pref=localStorage.getItem(KEY)||'auto';nodm=localStorage.getItem(DK)==='1'}catch(e){}
  if(pref!=='tablet'&&pref!=='laptop')pref='auto';
- const wide=()=>innerWidth>=821,isTb=()=>pref==='tablet'||(pref==='auto'&&coarse);
+ const wide=()=>innerWidth>=821,isTb=()=>pref==='tablet'||(pref==='auto'&&(coarse||wide()));
  const BTMIN=56;
  function place(){const s=$('snd'),pb=$('pbar'),dm=$('dmm');if(!s||!pb||!dm)return;const want=de.classList.contains('tb')&&wide()?pb:dm;if(s.parentNode!==want)want.appendChild(s)}
  function fit(){
   place();
   if(!(de.classList.contains('tb')&&wide())){['--bh','--tdh','--ar'].forEach(v=>de.style.removeProperty(v));return}
-  de.style.setProperty('--tdh',Math.max(290,Math.min(380,innerHeight-310))+'px');
-  const h=e=>e?e.offsetHeight:0,hd=document.querySelector('header');
-  const avail=$('app').clientHeight-h(hd)-h($('tools'))-h($('frow'))-6*4-BTMIN;
-  de.style.setProperty('--bh',Math.max(180,avail)+'px');
-  const vb=(($('s').getAttribute('viewBox'))||'').trim().split(/\s+/).map(Number);
-  if(vb.length===4&&vb[3]>0)de.style.setProperty('--ar',(vb[2]/vb[3]).toFixed(4));
- }
+   const h=e=>e?e.offsetHeight:0,hd=document.querySelector('header'),pt=innerHeight>innerWidth;
+   de.classList.toggle('pt',pt);
+   const vb=(($('s').getAttribute('viewBox'))||'').trim().split(/\s+/).map(Number),ar=vb.length===4&&vb[3]>0?vb[2]/vb[3]:2.56;
+   const top=h(hd)+h($('tools'))+h($('frow'))+6*4,W=$('app').clientWidth;
+   let bh,tdh;
+   if(pt){bh=W/ar;tdh=Math.max(300,Math.min(520,innerHeight-top-bh-BTMIN-90))}
+   else{bh=Math.max(180,$('app').clientHeight-top-BTMIN);
+    /* 보드에 폭을 먼저 주고 남는 폭만 측정기에 배정 */
+    const side=Math.max(200,Math.min(290,W-bh*ar-10));
+    tdh=Math.max(285,Math.min((side-8)*384/260,innerHeight-200))}
+   de.style.setProperty('--bh',bh+'px');de.style.setProperty('--tdh',tdh+'px');de.style.setProperty('--ar',ar.toFixed(4));
+  }
  function tell(){dispatchEvent(new Event('resize'))}
  function apply(){
   de.classList.toggle('tb',isTb());de.classList.toggle('nodm',nodm);
@@ -1351,7 +1383,7 @@ document.addEventListener('fullscreenchange',fsu);document.addEventListener('web
  const bd=$('bdm');if(bd)bd.onclick=()=>{nodm=!nodm;try{localStorage.setItem(DK,nodm?'1':'0')}catch(e){}apply();setTimeout(()=>{fit();tell()},50)};
  const bm=$('bmsn');if(bm)bm.onclick=()=>de.classList.toggle('msn');
  {const mh=document.getElementById('mhd');if(mh){const x=document.createElement('button');x.id='mmx';x.textContent='✕ 닫기';x.onclick=()=>de.classList.remove('msn');mh.appendChild(x)}}
- addEventListener('resize',()=>{fit()});addEventListener('orientationchange',()=>setTimeout(()=>{fit();tell()},250));
+ addEventListener('resize',()=>{apply()});addEventListener('orientationchange',()=>setTimeout(()=>{fit();tell()},250));
  if(window.ResizeObserver){const ro=new ResizeObserver(()=>fit());['tools','frow'].forEach(i=>{const e=$(i);if(e)ro.observe(e)});const hd=document.querySelector('header');if(hd)ro.observe(hd)}
  if(window.MutationObserver){new MutationObserver(fit).observe($('s'),{attributes:true,attributeFilter:['viewBox']})}
  apply();setTimeout(()=>{fit();tell()},400);setTimeout(fit,1200);
