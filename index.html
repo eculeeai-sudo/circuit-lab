@@ -266,13 +266,39 @@ html.tb.pt #tools{flex-wrap:wrap;overflow:visible}
 html.tb.pt #bt{min-height:56px}
 html.tb.pt #side{grid-column:1;grid-row:6;justify-self:center;contain:none;overflow:visible}
 }
+/* 작업 중 화면 밀림·확대 방지 */
+html.tb,html.tb body{overscroll-behavior:none}
+html.tb body{touch-action:manipulation}
+html.tb #s{touch-action:none}
+/* 브레드보드 확대 */
+#zm{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#zm button{padding:1px 9px;min-height:28px;line-height:1.2}
+#zm #zv{min-width:42px;text-align:center;font-weight:700}
+#sw.zoomed{display:block!important;flex:none!important;overflow:auto!important;min-width:0;width:100%;touch-action:pan-x pan-y;overscroll-behavior:contain;outline:2px solid var(--ac);outline-offset:-2px}
+#sw.zoomed #s{touch-action:pan-x pan-y!important;flex:none!important;max-width:none!important;max-height:none!important}
+/* 전원 영역 높이 추가 축소 */
+#pwp{padding:2px 6px 3px;line-height:1.2;white-space:nowrap}
+#pwp input[type=range]{margin:0;height:16px}
+#pwp .stp .sb button{height:18px;line-height:1}
+#pwp #pw{margin-top:2px!important;padding:1px 2px;min-height:25px}
+#fix{margin-top:3px;padding:2px;line-height:1.2;min-height:30px}
+/* 전원 버튼 아래의 조작(스위치) 버튼 */
+#pwp button[data-t="op"]{display:block;width:100%;margin-top:4px;padding:1px 2px;min-height:28px;font-size:11px;font-weight:700;background-color:color-mix(in srgb,var(--c-info) 12%,var(--card));border-color:color-mix(in srgb,var(--c-info) 45%,var(--bd));color:color-mix(in srgb,var(--c-info) 75%,var(--fg))}
+#pwp button[data-t="op"].on{background-color:var(--c-info);border-color:var(--c-info);color:#fff}
+/* 전원 영역 3차 축소: ▲▼를 가로로 배치 */
+#pwp>div:has(>.stp),#pwp>div:has(#vn){font-size:0;gap:2px}
+#pwp #vn{width:36px!important;font-size:11px!important;height:24px;box-sizing:border-box}
+#pwp .stp .sb{flex-direction:row-reverse;gap:2px}
+#pwp .stp .sb button{width:22px;height:24px;font-size:10px}
+#pwp #pw,#pwp button[data-t="op"]{margin-top:3px!important;min-height:24px;padding:0 2px}
+#fix{margin-top:3px;padding:1px 2px;min-height:28px;line-height:1.15}
 </style>
 
 
 </head><body>
 <div id="app"><div id="main"><header><div><div id="org">대림대학교 미래자동차공학부</div><h1>⚡ 가상 전기회로실습</h1><span>직류회로 기초 (브레드보드 + 멀티미터)</span></div><div id="hbtn"><button id="bsave" title="현재 회로 저장 (Ctrl+S)">💾 저장</button><button id="bload" title="저장한 회로 불러오기">📂 불러오기</button><button id="bfs" title="전체화면 전환">⛶ 전체화면</button><button id="bmsn" title="실습 미션 보기/닫기">📋 실습 미션</button><button id="bdm" title="멀티테스터를 숨기면 브레드보드가 크게 보입니다">📟 측정기 숨기기</button></div></header>
 <div class="bar" id="tools">
-<button data-t="op" class="on" style="margin-right:24px">조작(스위치)</button><button data-t="wire">도선</button><button data-t="res">저항</button><button data-t="fuse">휴즈</button><button data-t="sw">스위치</button>
+<button data-t="wire">도선</button><button data-t="res">저항</button><button data-t="fuse">휴즈</button><button data-t="sw">스위치</button>
 <datalist id="rl"><option value="1"><option value="1.2"><option value="1.5"><option value="1.8"><option value="2.2"><option value="2.7"><option value="3.3"><option value="3.9"><option value="4.7"><option value="5.6"><option value="6.8"><option value="8.2"><option value="10"><option value="12"><option value="15"><option value="18"><option value="22"><option value="27"><option value="33"><option value="39"><option value="47"><option value="56"><option value="68"><option value="82"><option value="100"><option value="120"><option value="150"><option value="180"><option value="220"><option value="270"><option value="330"><option value="390"><option value="470"><option value="560"><option value="680"><option value="820"></datalist>
 <button data-t="cap">콘덴서</button><datalist id="cl2"><option value="1"><option value="2.2"><option value="3.3"><option value="4.7"><option value="10"><option value="22"><option value="33"><option value="47"><option value="100"><option value="220"><option value="330"><option value="470"></datalist> <button data-t="led">LED</button><button data-t="dio">다이오드</button><button data-t="bjt">TR·MOSFET·IGBT</button><button data-t="bulb">전구</button><datalist id="bl"><option value="1.5"><option value="3"><option value="5"><option value="6"><option value="12"><option value="24"><option value="48"><option value="100"></datalist><datalist id="pwl"><option value="0.5"><option value="1"><option value="1.5"><option value="2"><option value="3"><option value="5"><option value="10"><option value="25"><option value="40"><option value="60"><option value="100"></datalist><button data-t="mot">모터</button><button data-t="sol">솔레노이드</button>
 <button data-t="del" style="margin-left:40px">삭제</button><button id="undo" disabled title="직전 작업 취소 (Ctrl+Z)">↩ 되돌리기</button><button id="clr">전체 지우기</button>
@@ -284,9 +310,9 @@ html.tb.pt #side{grid-column:1;grid-row:6;justify-self:center;contain:none;overf
 <div id="side">
 <div class="bar" id="pbar"><button data-t="pr">빨강 프로브</button><button data-t="pb">검정 프로브</button></div>
 <div id="dmm"><svg viewBox="0 0 260 384"><rect x="3" y="3" width="254" height="378" rx="40" fill="#f2a900" stroke="#8a5a00" stroke-width="2"/><rect x="22" y="94" width="216" height="272" rx="22" fill="#23262b"/><g transform="translate(20 0)"><rect x="2" y="20" width="216" height="72" rx="12" fill="#1d1f23"/><rect x="12" y="27" width="196" height="58" rx="6" style="fill:var(--lcd)" stroke="#111" stroke-width="2"/><text id="ann" x="22" y="42" font-size="11" font-weight="700" style="fill:var(--lcdf)"></text><text id="lcd" x="198" y="76" text-anchor="end" style="fill:var(--lcdf)">OFF</text><g transform="translate(0 -16)"><circle cx="110" cy="215" r="70" fill="#101113" stroke="#3a3d42" stroke-width="2"/><g id="kn" class="mp"><circle cx="110" cy="215" r="48" fill="#17181b" stroke="#6a6e75" stroke-width="5" stroke-dasharray="3 3"/><circle cx="110" cy="215" r="40" fill="#202226" stroke="#555"/><path d="M104 188 L110 168 L116 188 Z" fill="#fff"/><circle cx="110" cy="215" r="5" fill="#555"/></g><path d="M44.7 249.7 A74 74 0 0 1 60.5 160" fill="none" stroke="#4fc3f7" stroke-width="3" stroke-linecap="round"/><path d="M159.5 160 A74 74 0 0 1 175.3 249.7" fill="none" stroke="#ffb74d" stroke-width="3" stroke-linecap="round"/><path d="M169.9 258.5 A74 74 0 0 1 50.1 258.5" fill="none" stroke="#81c784" stroke-width="3" stroke-linecap="round"/><path d="M64.4 156.7 A74 74 0 0 1 97.2 142.1" fill="none" stroke="#fdd835" stroke-width="3" stroke-linecap="round"/><path d="M125.4 142.6 A74 74 0 0 1 149.2 152.2" fill="none" stroke="#ce93d8" stroke-width="3" stroke-linecap="round"/><g font-size="11" fill="#e6e6e6" text-anchor="middle" dominant-baseline="middle" class="mp"><text data-m="off" x="110" y="124" font-size="13" font-weight="700">OFF</text><text data-m="V" data-r="600" fill="#4fc3f7" x="41.6" y="153.4">600</text><text data-m="V" data-r="200" fill="#4fc3f7" x="27.3" y="174.7">200</text><text data-m="V" data-r="20" fill="#4fc3f7" x="19.4" y="199">20</text><text data-m="V" data-r="2" fill="#4fc3f7" x="18.5" y="224.6">2</text><text data-m="V" data-r="0.2" fill="#4fc3f7" x="24.7" y="249.5">200m</text><g data-m="V" fill="#4fc3f7" stroke="#4fc3f7"><rect x="16" y="119" width="28" height="32" fill="transparent" stroke="none"/><line x1="21" y1="122.5" x2="39" y2="122.5" stroke-width="1.6"/><line x1="21" y1="126.5" x2="39" y2="126.5" stroke-width="1.6" stroke-dasharray="2.4 1.6"/><text x="30" y="138" font-size="15" font-weight="700" stroke="none">V</text></g><text data-m="A" data-r="0.0002" fill="#ffb74d" x="178.4" y="153.4">200µ</text><text data-m="A" data-r="0.002" fill="#ffb74d" x="192.7" y="174.7">2m</text><text data-m="A" data-r="0.02" fill="#ffb74d" x="200.6" y="199">20m</text><text data-m="A" data-r="0.2" fill="#ffb74d" x="201.5" y="224.6">200m</text><text data-m="A" data-r="10" fill="#ff5252" x="195.3" y="249.5" font-weight="700">10A</text><g data-m="A" fill="#ffb74d" stroke="#ffb74d"><rect x="176" y="119" width="28" height="32" fill="transparent" stroke="none"/><line x1="181" y1="122.5" x2="199" y2="122.5" stroke-width="1.6"/><line x1="181" y1="126.5" x2="199" y2="126.5" stroke-width="1.6" stroke-dasharray="2.4 1.6"/><text x="190" y="138" font-size="15" font-weight="700" stroke="none">A</text></g><text data-m="R" data-r="2000000" fill="#81c784" x="45.3" y="277.5">2M</text><text data-m="R" data-r="200000" fill="#81c784" x="70.6" y="295.9">200k</text><text data-m="R" data-r="20000" fill="#81c784" x="100.6" y="304.6">20k</text><text data-m="R" data-r="2000" fill="#81c784" x="131.8" y="302.3">2k</text><text data-m="R" data-r="200" fill="#81c784" x="160.3" y="289.6">200</text><text data-m="CT" fill="#81c784" x="182.8" y="267.9" font-size="12" font-weight="700">•)))</text><text data-m="R" fill="#81c784" x="110" y="321" font-size="15" font-weight="700">Ω</text><text data-m="VAC" data-r="500" fill="#fdd835" x="58.6" y="138.7" font-size="10.5">500</text><text data-m="VAC" data-r="1000" fill="#fdd835" x="80" y="128" font-size="10.5">1000</text><g data-m="VAC" fill="#fdd835" stroke="#fdd835"><rect x="40" y="108" width="28" height="26" fill="transparent" stroke="none"/><path d="M45.5 118 C47 112.5 51 112.5 54 115.5 C57 118.5 61 118.5 62.5 113" fill="none" stroke-width="2" stroke-linecap="round"/><text x="54" y="128" font-size="14" font-weight="700" stroke="none">V</text></g><g data-m="C" stroke="#ce93d8" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="132" y="119" width="26" height="22" fill="transparent" stroke="none"/><line x1="133" y1="130" x2="142" y2="130"/><line x1="142" y1="122" x2="142" y2="138"/><line x1="147" y1="122" x2="147" y2="138"/><line x1="147" y1="130" x2="156" y2="130"/><text x="166" y="130.5" font-size="9" font-weight="700" fill="#ce93d8" stroke="none">hFE</text></g></g><rect x="30" y="328" width="160" height="50" rx="10" fill="#17181b"/><circle id="ja" class="mp jk" cx="56" cy="348" r="12" fill="#000" stroke="#666" stroke-width="4"/><circle id="jb" class="mp jk" cx="110" cy="348" r="12" fill="#000" stroke="#666" stroke-width="4"/><circle id="jr" class="mp jk" cx="164" cy="348" r="12" fill="#000" stroke="#666" stroke-width="4"/><g font-size="10.5" font-weight="700" fill="#e6e6e6" text-anchor="middle"><text x="56" y="372">10ADC</text><text x="110" y="372">COM</text><text x="164" y="372">VΩmA</text></g><text x="110" y="392" font-size="9.5" font-weight="700" text-anchor="middle" fill="#5a3a00">DIGITAL MULTITESTER</text></g></g></svg><button id="snd">🔊 ON</button></div>
-<div id="mh" style="color:var(--mut);font-size:12px;line-height:1.5;flex:none;height:4.5em;overflow:hidden"></div><div class="p" id="pwp"><div style="font-weight:700">설정 전압 0~100 V</div>
+<div id="mh" style="color:var(--mut);font-size:12px;line-height:1.5;flex:none;height:4.5em;overflow:hidden"></div><div class="p" id="pwp"><div style="font-weight:700">설정 0~100 V</div>
 <input id="vs" type="range" min="0" max="100" step="0.1" value="12" style="width:100%"><div style="display:flex;align-items:center;justify-content:center;gap:3px"><input id="vn" type="number" min="0" max="100" step="0.1" value="12.0" style="width:64px;font:inherit;font-weight:700;padding:4px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)"> V</div>
-<button id="pw" style="margin-top:6px">전원 OFF</button></div>
+<button id="pw" style="margin-top:6px">전원 OFF</button><button type="button" data-t="op" class="on">조작(스위치)</button></div>
 <button id="fix">부품 교체<br>(소손·고장 복구)</button>
 <div class="p"><div id="mhd"><h2>실습 미션</h2><button id="ex">예제 불러오기</button></div><ol>
 <li>전원 + → 전구(12V 5W) → 스위치 → 전원 − 로 연결하고, 스위치를 ON 해서 전구 켜기</li>
@@ -774,7 +800,7 @@ if(!Object.prototype.hasOwnProperty.call(BOARDS,t))t='half';
 const B=BOARDS[t];BTYPE=t;COLS=B.cols;RAILS=B.rails;
 for(const k in H)delete H[k];hh='';
 const BW=44+(COLS-1)*DX,top=RAILS?26:80,bot=RAILS?362:322,xa=X0-10,xb=X0+(COLS-1)*DX+10;VBW=128+BW+32;
-let bd=`<rect x="14" y="26" width="96" height="94" rx="8" fill="var(--bg)" stroke="var(--bd)" filter="url(#dsh)"/><text x="62" y="42" text-anchor="middle" class="lb" style="font-size:12px">직류전원</text><text x="40" y="64" class="lb" fill="#e53935" style="fill:#e53935;font-size:13px;font-weight:700">+</text><text x="40" y="92" class="lb" style="fill:#1e88e5;font-size:13px;font-weight:700">−</text><text id="sv" x="62" y="111" text-anchor="middle" class="lb" style="font-size:11px"></text>`;
+let bd=`<rect x="14" y="26" width="96" height="74" rx="8" fill="var(--bg)" stroke="var(--bd)" filter="url(#dsh)"/><text x="62" y="38" text-anchor="middle" class="lb" style="font-size:12px">직류전원</text><text x="40" y="55" class="lb" fill="#e53935" style="fill:#e53935;font-size:13px;font-weight:700">+</text><text x="40" y="77" class="lb" style="fill:#1e88e5;font-size:13px;font-weight:700">−</text><text id="sv" x="62" y="94" text-anchor="middle" class="lb" style="font-size:11px"></text>`;
 bd+=`<rect x="128" y="${top}" width="${BW}" height="${bot-top}" rx="8" fill="var(--board)" filter="url(#dsh)"/><rect x="128" y="198" width="${BW}" height="22" fill="var(--gap)"/>`;
 if(RAILS)bd+=`<line x1="${xa}" x2="${xb}" y1="36" y2="36" stroke="#e53935" stroke-width="2"/><line x1="${xa}" x2="${xb}" y1="70" y2="70" stroke="#1e88e5" stroke-width="2"/><line x1="${xa}" x2="${xb}" y1="322" y2="322" stroke="#e53935" stroke-width="2"/><line x1="${xa}" x2="${xb}" y1="356" y2="356" stroke="#1e88e5" stroke-width="2"/>`;
 for(let c=1;c<=COLS;c++){const x=X0+(c-1)*DX;
@@ -783,10 +809,10 @@ for(let c=1;c<=COLS;c++){const x=X0+(c-1)*DX;
  if(c==1||c%5==0)bd+=`<text x="${x}" y="98" text-anchor="middle" class="sm">${c}</text>`}
 for(let r=0;r<5;r++)bd+=`<text x="138" y="${114+18*r}" class="sm" text-anchor="middle">${'abcde'[r]}</text><text x="138" y="${236+18*r}" class="sm" text-anchor="middle">${'fghij'[r]}</text>`;
 if(RAILS)bd+=`<text x="138" y="47" class="sm" text-anchor="middle">+</text><text x="138" y="65" class="sm" text-anchor="middle">−</text><text x="138" y="333" class="sm" text-anchor="middle">+</text><text x="138" y="351" class="sm" text-anchor="middle">−</text>`;
-add('s+','S+',62,60,7);add('s-','S-',62,88,7);
+add('s+','S+',62,51,7);add('s-','S-',62,73,7);
 const sv=$('s');
 sv.innerHTML='<defs><filter id="dsh" x="-8%" y="-8%" width="116%" height="122%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".3"/></filter></defs>'+bd+hh+'<g id="cl"></g><g id="pl"></g><g id="ll"></g><g id="sl"></g>';
-if(!foBox){foBox=document.createElementNS('http://www.w3.org/2000/svg','foreignObject');foBox.setAttribute('x',14);foBox.setAttribute('y',128);foBox.setAttribute('width',96);foBox.setAttribute('height',185);foBox.appendChild($('pwp'));foBox.appendChild($('fix'))}
+if(!foBox){foBox=document.createElementNS('http://www.w3.org/2000/svg','foreignObject');foBox.setAttribute('x',14);foBox.setAttribute('y',105);foBox.setAttribute('width',96);foBox.setAttribute('height',205);foBox.appendChild($('pwp'));foBox.appendChild($('fix'))}
 sv.appendChild(foBox);
 sv.setAttribute('viewBox','0 20 '+VBW+' 352');
 const bs=$('bbsel');if(bs)bs.value=t;
@@ -1356,9 +1382,13 @@ document.addEventListener('fullscreenchange',fsu);document.addEventListener('web
  const wide=()=>innerWidth>=821,isTb=()=>pref==='tablet'||(pref==='auto'&&(coarse||wide()));
  const BTMIN=56;
  function place(){const s=$('snd'),pb=$('pbar'),dm=$('dmm');if(!s||!pb||!dm)return;const want=de.classList.contains('tb')&&wide()?pb:dm;if(s.parentNode!==want)want.appendChild(s)}
- function fit(){
+ let lock='';
+ function fit(force){
   place();
-  if(!(de.classList.contains('tb')&&wide())){['--bh','--tdh','--ar'].forEach(v=>de.style.removeProperty(v));return}
+  if(!(de.classList.contains('tb')&&wide())){lock='';['--bh','--tdh','--ar'].forEach(v=>de.style.removeProperty(v));return}
+  /* 화면 폭·보드 종류 등이 바뀔 때만 다시 계산 (터치 기기는 자판·주소창의 높이 변화 무시) */
+  const key=[innerWidth,nodm,$('s').getAttribute('viewBox'),!!(document.fullscreenElement||document.webkitFullscreenElement),coarse?'':innerHeight].join('|');
+  if(force!==true&&key===lock)return;lock=key;
    const h=e=>e?e.offsetHeight:0,hd=document.querySelector('header'),pt=innerHeight>innerWidth;
    de.classList.toggle('pt',pt);
    const vb=(($('s').getAttribute('viewBox'))||'').trim().split(/\s+/).map(Number),ar=vb.length===4&&vb[3]>0?vb[2]/vb[3]:2.56;
@@ -1379,15 +1409,43 @@ document.addEventListener('fullscreenchange',fsu);document.addEventListener('web
   const bd=$('bdm');if(bd)bd.textContent=nodm?'📟 측정기 보이기':'📟 측정기 숨기기';
   fit();
  }
- document.querySelectorAll('#lmode button').forEach(b=>b.onclick=()=>{pref=b.dataset.m;try{localStorage.setItem(KEY,pref)}catch(e){}apply();setTimeout(()=>{fit();tell()},50)});
- const bd=$('bdm');if(bd)bd.onclick=()=>{nodm=!nodm;try{localStorage.setItem(DK,nodm?'1':'0')}catch(e){}apply();setTimeout(()=>{fit();tell()},50)};
+ document.querySelectorAll('#lmode button').forEach(b=>b.onclick=()=>{pref=b.dataset.m;try{localStorage.setItem(KEY,pref)}catch(e){}apply();setTimeout(()=>{fit(true);tell()},50)});
+ const bd=$('bdm');if(bd)bd.onclick=()=>{nodm=!nodm;try{localStorage.setItem(DK,nodm?'1':'0')}catch(e){}apply();setTimeout(()=>{fit(true);tell()},50)};
  const bm=$('bmsn');if(bm)bm.onclick=()=>de.classList.toggle('msn');
  {const mh=document.getElementById('mhd');if(mh){const x=document.createElement('button');x.id='mmx';x.textContent='✕ 닫기';x.onclick=()=>de.classList.remove('msn');mh.appendChild(x)}}
- addEventListener('resize',()=>{apply()});addEventListener('orientationchange',()=>setTimeout(()=>{fit();tell()},250));
+ addEventListener('resize',()=>{apply()});addEventListener('orientationchange',()=>setTimeout(()=>{fit(true);tell()},600));
  if(window.ResizeObserver){const ro=new ResizeObserver(()=>fit());['tools','frow'].forEach(i=>{const e=$(i);if(e)ro.observe(e)});const hd=document.querySelector('header');if(hd)ro.observe(hd)}
- if(window.MutationObserver){new MutationObserver(fit).observe($('s'),{attributes:true,attributeFilter:['viewBox']})}
- apply();setTimeout(()=>{fit();tell()},400);setTimeout(fit,1200);
- if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fit());
+ if(window.MutationObserver){new MutationObserver(()=>fit()).observe($('s'),{attributes:true,attributeFilter:['viewBox']})}
+ ['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,()=>setTimeout(()=>{fit(true);tell()},400)));
+ apply();setTimeout(()=>{fit(true);tell()},400);setTimeout(()=>fit(true),1200);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fit(true));
+})();
+</script>
+<script>
+/* ===== 브레드보드 확대 · 원래 크기 ===== */
+(function(){
+ const $=id=>document.getElementById(id),sw=$('sw'),svg=$('s'),row=document.querySelectorAll('#fbar .frw')[1];if(!sw||!svg||!row)return;
+ const Z=[1,1.25,1.5,2,2.5,3];let i=0,bw=0,bh=0,iw=innerWidth;
+ const box=document.createElement('span');box.id='zm';
+ box.innerHTML='<button type="button" id="zo" title="축소">🔍−</button><span id="zv">100%</span><button type="button" id="zi" title="확대">🔍+</button><button type="button" id="zr">원래 크기</button>';
+ row.prepend(box);
+ const redraw=()=>{if(typeof leads==='function')leads()};
+ function ui(){$('zv').textContent=Z[i]*100+'%';$('zo').disabled=$('zr').disabled=i===0;$('zi').disabled=i===Z.length-1}
+ function set(n){
+  n=Math.max(0,Math.min(Z.length-1,n));if(n===i)return;
+  if(i===0){const r=svg.getBoundingClientRect();bw=r.width;bh=r.height;sw.style.height=sw.offsetHeight+'px'}
+  const k=Z[n]/Z[i],cx=(sw.scrollLeft+sw.clientWidth/2)*k,cy=(sw.scrollTop+sw.clientHeight/2)*k;i=n;
+  if(i===0){sw.classList.remove('zoomed');sw.style.height='';svg.style.width=svg.style.height=''}
+  else{sw.classList.add('zoomed');svg.style.setProperty('width',bw*Z[i]+'px','important');svg.style.setProperty('height',bh*Z[i]+'px','important');sw.scrollLeft=cx-sw.clientWidth/2;sw.scrollTop=cy-sw.clientHeight/2}
+  ui();redraw()}
+ $('zi').onclick=()=>set(i+1);$('zo').onclick=()=>set(i-1);$('zr').onclick=()=>set(0);
+ sw.addEventListener('scroll',redraw,{passive:true});
+ /* 가변저항 손잡이를 끌 때는 화면이 밀리지 않게 함 */
+ svg.addEventListener('touchstart',e=>{if(i&&typeof potC==='function'&&tool==='op'&&potC(e))e.preventDefault()},{passive:false});
+ /* 화면 구성이 바뀌면 원래 크기로 */
+ addEventListener('resize',()=>{if(innerWidth!==iw){iw=innerWidth;set(0)}});
+ ['bbsel','bdm','lmode','bfs'].forEach(id=>{const e=$(id);if(e)e.addEventListener(id==='bbsel'?'change':'click',()=>set(0),true)});
+ ui();
 })();
 </script>
 </body></html>
